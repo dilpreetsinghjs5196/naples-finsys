@@ -151,10 +151,49 @@ class ReportController extends Controller
 
     public function export($type)
     {
-        // Example export logic for PDF
         if ($type === 'dashboard') {
-            $pdf = Pdf::loadView('reports.dashboard_pdf', []); // Pass data similar to dashboard
-            return $pdf->download('dashboard.pdf');
+            // Re-fetch data for the report
+            // 1. Net Income (Income - Expenses)
+            $income = TransactionLine::whereHas('account', function ($q) {
+                $q->where('type', 'Income');
+            })->sum(DB::raw('credit - debit'));
+
+            $expenses = TransactionLine::whereHas('account', function ($q) {
+                $q->where('type', 'Expense');
+            })->sum(DB::raw('debit - credit'));
+
+            $netIncome = $income - $expenses;
+
+            // 3. Cash & Bank Balance
+            $cashBalance = TransactionLine::whereHas('account', function ($q) {
+                $q->where('type', 'Bank');
+            })->sum(DB::raw('debit - credit'));
+
+            // 4. Accounts Payable
+            $apBalance = VendorBalance::sum('open_balance');
+
+            // Expense Composition
+            $expenseByCategory = TransactionLine::whereHas('account', function ($q) {
+                $q->where('type', 'Expense');
+            })->join('accounts', 'transaction_lines.account_id', '=', 'accounts.id')
+                ->select('accounts.name', DB::raw('sum(debit - credit) as total'))
+                ->groupBy('accounts.name')
+                ->orderByDesc('total')
+                ->take(5)
+                ->get();
+
+            // Vendor Balances
+            $vendorBalances = VendorBalance::with('vendor')->orderByDesc('open_balance')->get();
+
+            $pdf = Pdf::loadView('reports.dashboard_pdf', compact(
+                'netIncome',
+                'expenses',
+                'cashBalance',
+                'apBalance',
+                'expenseByCategory',
+                'vendorBalances'
+            ));
+            return $pdf->download('financial_dashboard_report.pdf');
         }
         return back();
     }
