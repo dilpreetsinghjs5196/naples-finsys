@@ -1,0 +1,73 @@
+CSC NAPLES – FINAL VERIFIED DASHBOARD VALUES
+(Source: Official Accounting PDFs)
+
+============================================
+PROFIT & LOSS (YTD)
+Period: January 1 – October 31, 2025
+============================================
+
+Total Operating Expenses : 1,061,886.98
+Other Expenses           :   266,176.17
+--------------------------------------------
+Total Expenses (YTD)     : 1,328,063.15
+
+Other Income             :         7.49
+--------------------------------------------
+NET INCOME (LOSS)        : -1,328,055.66
+
+
+============================================
+CASH & BANK BALANCE
+As of: October 31, 2025
+============================================
+
+Cash & Bank Total        : 1,446.18
+(Excludes Suspense / Intercompany)
+
+
+============================================
+ACCOUNTS PAYABLE (VENDORS)
+As of: November 30, 2025
+============================================
+
+Build                                 : 64,615.29
+6750 Immokalee Medical LLC             : 29,781.28
+Foundation Law Group LLP               : 13,179.50
+DH Biomedical, Inc.                    :  7,200.00
+D Mitchell & Associates                :  6,004.84
+EPIC IT Partners                       :  6,250.00
+American Express                       :  5,268.99
+Executive & Family Office Services LLC :    586.42
+Continuum Surgery Centers LLC          :     82.19
+-----------------------------------------------
+TOTAL ACCOUNTS PAYABLE                : 132,968.51
+
+
+============================================
+BALANCE SHEET SUMMARY
+As of: October 31, 2025
+============================================
+
+Total Assets       : 6,264,375.05
+Total Liabilities  : 4,295,585.46
+Total Equity       : 1,968,789.59
+
+Assets = Liabilities + Equity ✔
+
+
+============================================
+FINAL DASHBOARD VALUES (MUST MATCH)
+============================================
+
+Net Income (YTD)        : -1,328,055.66
+Total Expenses (YTD)   :  1,328,063.15
+Operating Expenses     :  1,061,886.98
+Cash & Bank            :      1,446.18
+Accounts Payable       :    132,968.51
+Total Assets           :  6,264,375.05
+Total Liabilities      :  4,295,585.46
+Total Equity           :  1,968,789.59
+
+============================================
+END OF FILE
+============================================
