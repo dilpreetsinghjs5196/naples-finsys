@@ -69,10 +69,18 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        <!-- Expense Pie Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Revenue Distribution Chart -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 class="text-lg font-bold mb-6 text-gray-800 border-b pb-4">Expense Composition</h3>
+            <h3 class="text-sm font-bold mb-6 text-gray-500 uppercase tracking-wide border-b pb-4">Revenue Distribution</h3>
+            <div class="h-64 relative">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Expense Composition Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="text-sm font-bold mb-6 text-gray-500 uppercase tracking-wide border-b pb-4">Expense Composition</h3>
             <div class="h-64 relative">
                 <canvas id="expenseChart"></canvas>
             </div>
@@ -80,7 +88,7 @@
 
         <!-- Vendor Pie Chart -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 class="text-lg font-bold mb-6 text-gray-800 border-b pb-4">Top Vendor Balances</h3>
+            <h3 class="text-sm font-bold mb-6 text-gray-500 uppercase tracking-wide border-b pb-4">Top Vendor Balances</h3>
             <div class="h-64 relative">
                 <canvas id="vendorChart"></canvas>
             </div>
@@ -123,6 +131,60 @@
     </div>
 
     <script>
+        // Revenue Chart (P&L)
+        const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+        const netIncome = {{ $netIncome }};
+        const totalExpenses = {{ $expenses }};
+        const totalIncome = netIncome + totalExpenses;
+
+        let revLabels = [];
+        let revData = [];
+        let revColors = [];
+
+        if (netIncome >= 0) {
+            revLabels = ['Expenses', 'Net Profit'];
+            revData = [totalExpenses, netIncome];
+            revColors = ['#F43F5E', '#10B981']; // Rose-500, Emerald-500
+        } else {
+            revLabels = ['Income', 'Net Loss'];
+            revData = [totalIncome, Math.abs(netIncome)];
+            revColors = ['#6366F1', '#EF4444']; // Indigo-500, Red-500
+        }
+
+        new Chart(ctxRevenue, {
+            type: 'doughnut',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    data: revData,
+                    backgroundColor: revColors,
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Expense Composition Chart
         const ctx = document.getElementById('expenseChart').getContext('2d');
         const chartData = @json($expenseByCategory);
 
@@ -187,10 +249,10 @@
                 }
             });
         } else {
-             ctxVendor.font = "14px Inter";
-             ctxVendor.fillStyle = "#9CA3AF";
-             ctxVendor.textAlign = "center";
-             ctxVendor.fillText("No Vendor Data", ctxVendor.canvas.width / 2, ctxVendor.canvas.height / 2);
+            ctxVendor.font = "14px Inter";
+            ctxVendor.fillStyle = "#9CA3AF";
+            ctxVendor.textAlign = "center";
+            ctxVendor.fillText("No Vendor Data", ctxVendor.canvas.width / 2, ctxVendor.canvas.height / 2);
         }
     </script>
 @endsection

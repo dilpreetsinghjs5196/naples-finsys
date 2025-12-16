@@ -19,11 +19,33 @@
             </form>
         </div>
 
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 print:hidden">
+            <!-- Revenue Distribution Chart -->
+            <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col items-center relative">
+                <h3 class="text-gray-500 font-bold uppercase text-xs tracking-wide mb-6 w-full text-left border-b pb-2">
+                    Revenue Distribution</h3>
+                <div class="relative w-full h-64">
+                    <canvas id="plSummaryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Expense Breakdown Chart -->
+            <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col items-center relative">
+                <h3 class="text-gray-500 font-bold uppercase text-xs tracking-wide mb-6 w-full text-left border-b pb-2">
+                    Expense Breakdown</h3>
+                <div class="relative w-full h-64">
+                    <canvas id="plExpenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
         <!-- Printable Header -->
         <div class="hidden print:block text-center mb-8">
             <h1 class="text-2xl font-bold uppercase tracking-wide text-gray-900">Profit & Loss</h1>
             <p class="text-gray-500">{{ \Carbon\Carbon::parse($start)->format('F d, Y') }} -
-                {{ \Carbon\Carbon::parse($end)->format('F d, Y') }}</p>
+                {{ \Carbon\Carbon::parse($end)->format('F d, Y') }}
+            </p>
         </div>
 
         @if($totalIncome == 0 && $totalExpenses == 0)
@@ -90,4 +112,97 @@
 
         @endif
     </div>
+
+    <script>
+        // 1. Revenue Distribution Chart
+        const ctxSummary = document.getElementById('plSummaryChart').getContext('2d');
+        const totalIncome = {{ $totalIncome }};
+        const totalExpenses = {{ $totalExpenses }};
+        const netIncome = {{ $netIncome }};
+
+        let summaryLabels = [];
+        let summaryData = [];
+        let summaryColors = [];
+
+        if (netIncome >= 0) {
+            summaryLabels = ['Expenses', 'Net Profit'];
+            summaryData = [totalExpenses, netIncome];
+            summaryColors = ['#F43F5E', '#10B981']; // Rose-500, Emerald-500
+        } else {
+            summaryLabels = ['Income', 'Net Loss'];
+            summaryData = [totalIncome, Math.abs(netIncome)];
+            summaryColors = ['#6366F1', '#EF4444']; // Indigo-500, Red-500
+        }
+
+        new Chart(ctxSummary, {
+            type: 'doughnut',
+            data: {
+                labels: summaryLabels,
+                datasets: [{
+                    data: summaryData,
+                    backgroundColor: summaryColors,
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                let label = context.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Expense Breakdown Chart
+        const ctxExpense = document.getElementById('plExpenseChart').getContext('2d');
+        const expensesObj = @json($expenses);
+
+        // Convert object to array and sort
+        const expensesArray = Object.entries(expensesObj).map(([name, amount]) => ({ name, amount }));
+        expensesArray.sort((a, b) => b.amount - a.amount);
+
+        // Take top 5
+        const topExpenses = expensesArray.slice(0, 5);
+        if (topExpenses.length > 0) {
+            new Chart(ctxExpense, {
+                type: 'doughnut',
+                data: {
+                    labels: topExpenses.map(e => e.name),
+                    datasets: [{
+                        data: topExpenses.map(e => e.amount),
+                        backgroundColor: ['#EC4899', '#8B5CF6', '#F59E0B', '#3B82F6', '#10B981'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15, boxWidth: 10 } }
+                    }
+                }
+            });
+        } else {
+            ctxExpense.font = "14px Inter";
+            ctxExpense.fillStyle = "#9CA3AF";
+            ctxExpense.textAlign = "center";
+            ctxExpense.fillText("No Expense Data", ctxExpense.canvas.width / 2, ctxExpense.canvas.height / 2);
+        }
+    </script>
 @endsection
