@@ -89,19 +89,38 @@ class ReportController extends Controller
     public function profitLoss(Request $request)
     {
         $start = $request->input('start', date('Y-01-01'));
-        $end = $request->input('end', date('Y-m-d'));
+        $end = $request->input('end', date('Y-12-31')); // Default to full year
 
-        // Group by Account Type, then Account
-        $data = TransactionLine::whereHas('transaction', function ($q) use ($start, $end) {
+        // Helper to query lines
+        $query = TransactionLine::whereHas('transaction', function ($q) use ($start, $end) {
             $q->whereBetween('txn_date', [$start, $end]);
-        })->with('account')
+        });
+
+        // Get Income
+        $incomes = (clone $query)->whereHas('account', fn($q) => $q->where('type', 'Income'))
             ->get()
-            ->groupBy('account.type'); // Income, Expense
+            ->groupBy('account.name')
+            ->map(fn($lines) => $lines->sum(fn($l) => $l->credit - $l->debit)); // Income = Credit - Debit
 
-        // Calculate totals logic in view or here
-        // Usually: Income items, Expense items, Net
+        // Get Expenses
+        $expenses = (clone $query)->whereHas('account', fn($q) => $q->where('type', 'Expense'))
+            ->get()
+            ->groupBy('account.name')
+            ->map(fn($lines) => $lines->sum(fn($l) => $l->debit - $l->credit)); // Expense = Debit - Credit
 
-        return view('reports.profit_loss', compact('data', 'start', 'end'));
+        $totalIncome = $incomes->sum();
+        $totalExpenses = $expenses->sum();
+        $netIncome = $totalIncome - $totalExpenses;
+
+        return view('reports.profit_loss', compact(
+            'incomes',
+            'expenses',
+            'totalIncome',
+            'totalExpenses',
+            'netIncome',
+            'start',
+            'end'
+        ));
     }
 
     public function apAging(Request $request)
