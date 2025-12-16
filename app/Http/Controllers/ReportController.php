@@ -60,13 +60,22 @@ class ReportController extends Controller
         // Vendor Balances
         $vendorBalances = VendorBalance::with('vendor')->orderByDesc('open_balance')->get();
 
+        // Vendor Chart Data
+        $vendorChartData = $vendorBalances->take(5)->map(function ($vb) {
+            return [
+                'name' => $vb->vendor->name,
+                'balance' => $vb->open_balance
+            ];
+        });
+
         return view('reports.dashboard', compact(
             'netIncome',
             'expenses',
             'cashBalance',
             'apBalance',
             'expenseByCategory',
-            'vendorBalances'
+            'vendorBalances',
+            'vendorChartData'
         ));
     }
 

@@ -69,19 +69,29 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Pie Chart -->
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 col-span-1">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Expense Pie Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
             <h3 class="text-lg font-bold mb-6 text-gray-800 border-b pb-4">Expense Composition</h3>
             <div class="h-64 relative">
                 <canvas id="expenseChart"></canvas>
             </div>
         </div>
 
+        <!-- Vendor Pie Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="text-lg font-bold mb-6 text-gray-800 border-b pb-4">Top Vendor Balances</h3>
+            <div class="h-64 relative">
+                <canvas id="vendorChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8">
         <!-- Vendor Table -->
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 col-span-2">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
             <div class="flex justify-between items-center mb-6 border-b pb-4">
-                <h3 class="text-lg font-bold text-gray-800">Top Vendor Balances</h3>
+                <h3 class="text-lg font-bold text-gray-800">All Vendor Balances</h3>
                 <a href="{{ route('reports.ap-aging') }}"
                     class="text-sm text-indigo-600 hover:text-indigo-800 font-semibold">View All</a>
             </div>
@@ -94,7 +104,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
-                        @forelse($vendorBalances->take(5) as $vb)
+                        @forelse($vendorBalances->take(10) as $vb)
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="py-3 pl-2 font-medium text-gray-700">{{ $vb->vendor->name }}</td>
                                 <td class="py-3 pr-2 text-right text-gray-600 font-mono">
@@ -146,6 +156,41 @@
             ctx.fillStyle = "#9CA3AF";
             ctx.textAlign = "center";
             ctx.fillText("No Expense Data", ctx.canvas.width / 2, ctx.canvas.height / 2);
+        }
+
+        // Vendor Chart
+        const ctxVendor = document.getElementById('vendorChart').getContext('2d');
+        const vendorData = @json($vendorChartData);
+
+        if (vendorData.length > 0) {
+            new Chart(ctxVendor, {
+                type: 'doughnut',
+                data: {
+                    labels: vendorData.map(d => d.name),
+                    datasets: [{
+                        data: vendorData.map(d => d.balance),
+                        backgroundColor: ['#3B82F6', '#8B5CF6', '#EC4899', '#F97316', '#10B981'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 20 }
+                        }
+                    }
+                }
+            });
+        } else {
+             ctxVendor.font = "14px Inter";
+             ctxVendor.fillStyle = "#9CA3AF";
+             ctxVendor.textAlign = "center";
+             ctxVendor.fillText("No Vendor Data", ctxVendor.canvas.width / 2, ctxVendor.canvas.height / 2);
         }
     </script>
 @endsection
