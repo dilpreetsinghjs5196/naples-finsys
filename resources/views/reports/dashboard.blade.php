@@ -20,7 +20,7 @@
         <!-- Card 1: Net Income -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative group hover:shadow-md transition">
             <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Net Income (YTD)</h3>
-            <p class="mt-2 text-3xl font-bold {{ $netIncome >= 0 ? 'text-gray-800' : 'text-red-500' }}">
+            <p class="mt-2 text-2xl font-bold {{ $netIncome >= 0 ? 'text-gray-800' : 'text-red-500' }}">
                 ${{ number_format($netIncome, 2) }}
             </p>
             <div class="absolute top-6 right-6 text-gray-200 group-hover:text-indigo-100 transition">
@@ -34,7 +34,7 @@
         <!-- Card 2: Total Expenses -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative group hover:shadow-md transition">
             <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Total Expenses (YTD)</h3>
-            <p class="mt-2 text-3xl font-bold text-gray-800">${{ number_format($expenses, 2) }}</p>
+            <p class="mt-2 text-2xl font-bold text-gray-800">${{ number_format($expenses, 2) }}</p>
             <div class="absolute top-6 right-6 text-gray-200 group-hover:text-red-100 transition">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -46,7 +46,7 @@
         <!-- Card 3: Cash -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative group hover:shadow-md transition">
             <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Cash & Bank</h3>
-            <p class="mt-2 text-3xl font-bold text-emerald-600">${{ number_format($cashBalance, 2) }}</p>
+            <p class="mt-2 text-2xl font-bold text-emerald-600">${{ number_format($cashBalance, 2) }}</p>
             <div class="absolute top-6 right-6 text-gray-200 group-hover:text-emerald-100 transition">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -59,7 +59,7 @@
         <!-- Card 4: AP -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative group hover:shadow-md transition">
             <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Accounts Payable</h3>
-            <p class="mt-2 text-3xl font-bold text-orange-500">${{ number_format($apBalance, 2) }}</p>
+            <p class="mt-2 text-2xl font-bold text-orange-500">${{ number_format($apBalance, 2) }}</p>
             <div class="absolute top-6 right-6 text-gray-200 group-hover:text-orange-100 transition">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -170,7 +170,7 @@
                     legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
+                            label: function (context) {
                                 let label = context.label || '';
                                 if (label) { label += ': '; }
                                 if (context.parsed !== null) {
