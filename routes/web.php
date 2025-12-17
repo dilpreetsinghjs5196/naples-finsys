@@ -21,3 +21,4 @@ Route::prefix('reports')->group(function () {
 
 Route::get('/import', [ImportController::class, 'showForm'])->name('import.form');
 Route::post('/import', [ImportController::class, 'import'])->name('import');
+Route::post('/import/truncate', [ImportController::class, 'truncate'])->name('import.truncate');

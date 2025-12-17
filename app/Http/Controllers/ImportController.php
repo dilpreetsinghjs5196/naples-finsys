@@ -218,4 +218,20 @@ class ImportController extends Controller
             ]);
         }
     }
+
+    public function truncate()
+    {
+        try {
+            Schema::disableForeignKeyConstraints();
+            TransactionLine::truncate();
+            Transaction::truncate();
+            VendorBalance::truncate();
+            Schema::enableForeignKeyConstraints();
+
+            return redirect()->route('import.form')->with('success', 'All financial data has been truncated successfully.');
+        } catch (\Exception $e) {
+            Log::error("Truncate Error: " . $e->getMessage());
+            return back()->with('error', 'Error truncating data: ' . $e->getMessage());
+        }
+    }
 }
